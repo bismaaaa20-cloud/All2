@@ -1,0 +1,119 @@
+getgenv().AllHubSettings = {
+    Aimbot = false,
+    KillAura = true,
+    AuraRange = 25,
+    BigHitbox = false,
+    HitboxSize = 12,
+    ESP = false, -- Fitur Baru
+    AntiAFK = true, -- Fitur Baru (Auto ON)
+    HealthLogic = false,
+    TargetPlayer = nil
+}
+
+local Fluent = nil
+local Success, Error = pcall(function()
+    return loadstring(game:HttpGet("https://github.com"))()
+end)
+
+if not Success then
+    Fluent = loadstring(game:HttpGet("https://githubusercontent.com"))()
+else
+    Fluent = Error
+end
+
+local Window = Fluent:CreateWindow({
+    Title = "All Hub | Perbakin",
+    SubTitle = "Indo-Eng Ultimate",
+    TabWidth = 160,
+    Size = UDim2.fromOffset(550, 420),
+    Acrylic = false,
+    Theme = "Dark",
+    MinimizeKey = Enum.KeyCode.RightControl 
+})
+
+local ScreenGui = Instance.new("ScreenGui")
+local ToggleButton = Instance.new("TextButton")
+local UICorner = Instance.new("UICorner")
+
+ScreenGui.Parent = game:GetService("CoreGui")
+ToggleButton.Parent = ScreenGui
+ToggleButton.BackgroundColor3 = Color3.fromRGB(80, 0, 150)
+ToggleButton.Position = UDim2.new(0.1, 0, 0.15, 0)
+ToggleButton.Size = UDim2.new(0, 50, 0, 50)
+ToggleButton.Text = "ALL"
+ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.Draggable = true
+UICorner.CornerRadius = UDim.new(0, 12)
+UICorner.Parent = ToggleButton
+
+ToggleButton.MouseButton1Click:Connect(function()
+    Window:Minimize()
+end)
+
+local Tabs = {
+    Combat = Window:AddTab({ Title = "Combat / Tempur", Icon = "crosshair" }),
+    Visual = Window:AddTab({ Title = "Visual / Misc", Icon = "eye" }), -- Tab Baru
+    Teleport = Window:AddTab({ Title = "Phone / Telepon", Icon = "phone" }),
+}
+
+Tabs.Combat:AddToggle("KAT", {Title = "Kill Aura (Auto Attack)", Default = true}):OnChanged(function(V) getgenv().AllHubSettings.KillAura = V end)
+Tabs.Combat:AddToggle("BigHitT", {Title = "Big Hitbox (Enemy)", Default = false}):OnChanged(function(V) getgenv().AllHubSettings.BigHitbox = V end)
+
+-- FITUR PALING BERGUNA (ESP & ANTI-AFK)
+Tabs.Visual:AddToggle("ESPT", {Title = "ESP (Wallhack)", Default = false}):OnChanged(function(V) getgenv().AllHubSettings.ESP = V end)
+Tabs.Visual:AddToggle("AFKT", {Title = "Anti-AFK (No Kick)", Default = true}):OnChanged(function(V) getgenv().AllHubSettings.AntiAFK = V end)
+
+local PlayerDropdown = Tabs.Teleport:AddDropdown("PList", {Title = "Select Player / Pilih Pemain", Values = {}, Multi = false})
+PlayerDropdown:OnChanged(function(V) getgenv().AllHubSettings.TargetPlayer = V end)
+
+-- LOGIKA ESP (BOX & HIGHLIGHT)
+task.spawn(function()
+    while task.wait(1) do
+        if getgenv().AllHubSettings.ESP then
+            for _, v in pairs(game.Players:GetPlayers()) do
+                if v ~= game.Players.LocalPlayer and v.Character then
+                    if not v.Character:FindFirstChild("Highlight") then
+                        local Highlight = Instance.new("Highlight")
+                        Highlight.Parent = v.Character
+                        Highlight.FillColor = Color3.fromRGB(255, 0, 0)
+                        Highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+                    end
+                end
+            end
+        else
+            for _, v in pairs(game.Players:GetPlayers()) do
+                if v.Character and v.Character:FindFirstChild("Highlight") then
+                    v.Character.Highlight:Destroy()
+                end
+            end
+        end
+    end
+end)
+
+-- LOGIKA ANTI-AFK
+task.spawn(function()
+    game:GetService("Players").LocalPlayer.Idled:Connect(function()
+        if getgenv().AllHubSettings.AntiAFK then
+            game:GetService("VirtualUser"):Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+            task.wait(1)
+            game:GetService("VirtualUser"):Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
+        end
+    end)
+end)
+
+-- LOGIKA HITBOX & SCANNER TETAP SAMA
+task.spawn(function()
+    while task.wait(0.5) do
+        if getgenv().AllHubSettings.BigHitbox then
+            for _, v in pairs(game.Players:GetPlayers()) do
+                if v ~= game.Players.LocalPlayer and v.Character and v.Character:FindFirstChild("Head") then
+                    v.Character.Head.Size = Vector3.new(getgenv().AllHubSettings.HitboxSize, getgenv().AllHubSettings.HitboxSize, getgenv().AllHubSettings.HitboxSize)
+                    v.Character.Head.Transparency = 0.5
+                end
+            end
+        end
+    end
+end)
+
+Window:SelectTab(1)
